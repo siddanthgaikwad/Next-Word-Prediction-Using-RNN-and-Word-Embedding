@@ -1,0 +1,64 @@
+{
+  "architecture": "Embedding(277, 100) -> LSTM(150) -> Dense(277, softmax)",
+  "original_notebook_architecture": "Embedding(306, 100) -> LSTM(150) -> Dense(306, softmax) on 305-word vocab",
+  "vocab_size_incl_padding": 277,
+  "vocab_words": 276,
+  "embedding_dim": 100,
+  "lstm_units": 150,
+  "max_context": 56,
+  "gate_order": "i, f, c, o (Keras)",
+  "padding": "none at inference; zero initial state, last 56 tokens (notebook pre-padded to 56; see README)",
+  "generation": "argmax only, no temperature sampling",
+  "weights_file": "weights.bin",
+  "weights_dtype": "float32 little-endian",
+  "weights_order": [
+    {
+      "name": "embedding",
+      "key": "E",
+      "shape": [
+        277,
+        100
+      ]
+    },
+    {
+      "name": "lstm_kernel",
+      "key": "Wx",
+      "shape": [
+        100,
+        600
+      ]
+    },
+    {
+      "name": "lstm_recurrent_kernel",
+      "key": "Wh",
+      "shape": [
+        150,
+        600
+      ]
+    },
+    {
+      "name": "lstm_bias",
+      "key": "b",
+      "shape": [
+        600
+      ]
+    },
+    {
+      "name": "dense_kernel",
+      "key": "Wd",
+      "shape": [
+        150,
+        277
+      ]
+    },
+    {
+      "name": "dense_bias",
+      "key": "bd",
+      "shape": [
+        277
+      ]
+    }
+  ],
+  "tokenizer_filters": "!\"#$%&()*+,-./:;<=>?@[\\]^_`{|}~\t\n",
+  "corpus": "data/corpus.txt (cleaned CampusX DSMP FAQ text from the notebook; emails/URLs/personal line removed)"
+}

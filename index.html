@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Word Prediction — LSTM (browser inference)</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto;
+         padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.4rem; }
+  .disclosure { border: 1px solid #b58900; border-radius: 8px; padding: .75rem 1rem;
+                background: rgba(181,137,0,.08); font-size: .92rem; }
+  .row { display: flex; gap: .5rem; margin: 1rem 0; flex-wrap: wrap; }
+  input[type=text] { flex: 1 1 320px; padding: .6rem; font-size: 1rem; }
+  button { padding: .6rem 1rem; font-size: 1rem; cursor: pointer; }
+  .samples button { font-size: .85rem; padding: .35rem .6rem; }
+  #oov { color: #b00020; min-height: 1.4em; }
+  .bar-row { display: grid; grid-template-columns: 10rem 1fr 4.5rem; gap: .5rem;
+             align-items: center; margin: .25rem 0; }
+  .bar { height: 1rem; background: rgba(127,127,127,.25); border-radius: 4px; }
+  .bar > div { height: 100%; background: #4c8bf5; border-radius: 4px; }
+  #generated { font-size: 1.05rem; }
+  footer { margin-top: 2rem; font-size: .85rem; opacity: .8; }
+</style>
+</head>
+<body>
+<h1>Next Word Prediction — LSTM, running in your browser</h1>
+
+<p class="disclosure"><strong>Honest scope:</strong> this model was trained on a
+tiny FAQ corpus (78 lines about a Data Science Mentorship Program, originally
+from the CampusX DSMP FAQ text in the project notebook). Its vocabulary is
+only <span id="vocab-size">…</span> words. It is <em>not</em> a general-English
+language model — predictions outside the FAQ domain will be poor, and words
+outside the vocabulary are ignored (with a warning below). Architecture:
+Embedding(V, 100) → LSTM(150) → Dense(V, softmax); generation is plain
+argmax, no temperature sampling.</p>
+
+<div class="row samples" id="samples"></div>
+
+<div class="row">
+  <input type="text" id="prompt" value="what is the course fee for"
+         aria-label="Prompt" autocomplete="off">
+  <button id="predict">Predict next word</button>
+  <button id="generate">Generate 10 words</button>
+</div>
+
+<p id="oov" role="alert"></p>
+<h2>Top predictions</h2>
+<div id="results"><p>Loading model…</p></div>
+<h2>Generated text (argmax)</h2>
+<p id="generated">—</p>
+
+<footer>Weights (<code>weights.bin</code>, ~0.9&nbsp;MB float32) and
+<code>vocab.json</code> are fetched once; inference is a hand-written
+JavaScript LSTM forward pass (<code>model.js</code>). No server, no tracking.</footer>
+
+<script src="weights.js"></script>
+<script src="model.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SAMPLES = ["what is the course fee for", "the total duration of the course is",
+                 "i am late can i join", "will i get a recording",
+                 "what is the syllabus of", "where can we contact"];
+  var config, vocab, weights;
+  var promptEl = document.getElementById("prompt");
+  var resultsEl = document.getElementById("results");
+  var oovEl = document.getElementById("oov");
+  var genEl = document.getElementById("generated");
+
+  var samplesEl = document.getElementById("samples");
+  SAMPLES.forEach(function (s) {
+    var btn = document.createElement("button");
+    btn.textContent = s;
+    btn.addEventListener("click", function () { promptEl.value = s; predict(); });
+    samplesEl.appendChild(btn);
+  });
+
+  function warnOov(oov) {
+    oovEl.textContent = oov.length
+      ? "Out-of-vocabulary word(s) ignored (not in the " +
+        config.vocab_words + "-word FAQ vocabulary): " + oov.join(", ")
+      : "";
+  }
+
+  function predict() {
+    if (!weights) return;
+    var enc = NextWordModel.encode(promptEl.value, vocab.word_to_index);
+    warnOov(enc.oov);
+    if (!enc.ids.length) {
+      resultsEl.innerHTML = "<p>No known words in the prompt — try one of the " +
+        "sample FAQ prompts above.</p>";
+      return;
+    }
+    var top = NextWordModel.topK(weights, config, vocab, enc.ids, 5);
+    resultsEl.innerHTML = top.map(function (t) {
+      var pct = (t.prob * 100).toFixed(1);
+      return '<div class="bar-row"><span>' + t.word + '</span>' +
+             '<div class="bar"><div style="width:' + pct + '%"></div></div>' +
+             '<span>' + pct + '%</span></div>';
+    }).join("");
+  }
+
+  function generate() {
+    if (!weights) return;
+    var enc = NextWordModel.encode(promptEl.value, vocab.word_to_index);
+    warnOov(enc.oov);
+    if (!enc.ids.length) { genEl.textContent = "—"; return; }
+    genEl.textContent = NextWordModel.generate(
+      weights, config, vocab, promptEl.value, 10).text;
+  }
+
+  document.getElementById("predict").addEventListener("click", predict);
+  document.getElementById("generate").addEventListener("click", generate);
+  promptEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") predict();
+  });
+
+  Promise.all([
+    fetch("config.json").then(function (r) { return r.json(); }),
+    fetch("vocab.json").then(function (r) { return r.json(); }),
+    Promise.resolve(Uint8Array.from(atob(window.WEIGHTS_B64),function(c){return c.charCodeAt(0)}).buffer)
+  ]).then(function (parts) {
+    config = parts[0]; vocab = parts[1];
+    weights = NextWordModel.parseWeights(parts[2], config);
+    document.getElementById("vocab-size").textContent = config.vocab_words;
+    predict();
+  }).catch(function (err) {
+    resultsEl.innerHTML = "<p>Failed to load model files (" + err.message +
+      "). Serve this folder over HTTP (e.g. <code>python3 -m http.server</code>); " +
+      "browsers block fetch() from file:// pages.</p>";
+  });
+})();
+</script>
+</body>
+</html>

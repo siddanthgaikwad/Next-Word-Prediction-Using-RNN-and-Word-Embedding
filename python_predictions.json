@@ -1,0 +1,243 @@
+[
+  {
+    "prompt": "what is the course fee for",
+    "ids": [
+      11,
+      7,
+      1,
+      12,
+      41,
+      14
+    ],
+    "oov": [],
+    "top5": [
+      {
+        "index": 51,
+        "word": "data",
+        "prob": 0.9976174016727736
+      },
+      {
+        "index": 64,
+        "word": "science",
+        "prob": 0.0008010014500803481
+      },
+      {
+        "index": 14,
+        "word": "for",
+        "prob": 0.00044190364962399566
+      },
+      {
+        "index": 16,
+        "word": "all",
+        "prob": 0.00023446028615124373
+      },
+      {
+        "index": 42,
+        "word": "monthly",
+        "prob": 0.00011082839290614743
+      }
+    ]
+  },
+  {
+    "prompt": "the total duration of the course is",
+    "ids": [
+      1,
+      68,
+      69,
+      6,
+      1,
+      12,
+      7
+    ],
+    "oov": [],
+    "top5": [
+      {
+        "index": 52,
+        "word": "7",
+        "prob": 0.9959078881549208
+      },
+      {
+        "index": 1,
+        "word": "the",
+        "prob": 0.001327797102492298
+      },
+      {
+        "index": 221,
+        "word": "over",
+        "prob": 0.0011611135112549154
+      },
+      {
+        "index": 144,
+        "word": "becomes",
+        "prob": 0.0002472687527856147
+      },
+      {
+        "index": 4,
+        "word": "to",
+        "prob": 0.00024110752252179583
+      }
+    ]
+  },
+  {
+    "prompt": "i am late can i join",
+    "ids": [
+      3,
+      18,
+      77,
+      10,
+      3,
+      36
+    ],
+    "oov": [],
+    "top5": [
+      {
+        "index": 1,
+        "word": "the",
+        "prob": 0.993478652240809
+      },
+      {
+        "index": 24,
+        "word": "pay",
+        "prob": 0.00273204739908614
+      },
+      {
+        "index": 13,
+        "word": "program",
+        "prob": 0.0011009199914798025
+      },
+      {
+        "index": 19,
+        "word": "in",
+        "prob": 0.0009838925123792977
+      },
+      {
+        "index": 25,
+        "word": "payment",
+        "prob": 0.0006452793796960604
+      }
+    ]
+  },
+  {
+    "prompt": "will i get a recording",
+    "ids": [
+      9,
+      3,
+      45,
+      5,
+      101
+    ],
+    "oov": [],
+    "top5": [
+      {
+        "index": 6,
+        "word": "of",
+        "prob": 0.9681952061560247
+      },
+      {
+        "index": 1,
+        "word": "the",
+        "prob": 0.024010594087512792
+      },
+      {
+        "index": 95,
+        "word": "studies",
+        "prob": 0.002411155621310515
+      },
+      {
+        "index": 4,
+        "word": "to",
+        "prob": 0.0013607528011535745
+      },
+      {
+        "index": 2,
+        "word": "you",
+        "prob": 0.0006888521871811423
+      }
+    ]
+  },
+  {
+    "prompt": "what is the syllabus of",
+    "ids": [
+      11,
+      7,
+      1,
+      92,
+      6
+    ],
+    "oov": [],
+    "top5": [
+      {
+        "index": 1,
+        "word": "the",
+        "prob": 0.9984564019796509
+      },
+      {
+        "index": 42,
+        "word": "monthly",
+        "prob": 0.0007626902201242426
+      },
+      {
+        "index": 31,
+        "word": "rs",
+        "prob": 0.000124643020224416
+      },
+      {
+        "index": 90,
+        "word": "mentorship",
+        "prob": 9.435762705742914e-05
+      },
+      {
+        "index": 73,
+        "word": "here",
+        "prob": 8.68573908065899e-05
+      }
+    ]
+  },
+  {
+    "prompt": "where can we contact",
+    "ids": [
+      30,
+      10,
+      27,
+      59
+    ],
+    "oov": [],
+    "top5": [
+      {
+        "index": 2,
+        "word": "you",
+        "prob": 0.9977022892454639
+      },
+      {
+        "index": 60,
+        "word": "us",
+        "prob": 0.0011964573965674884
+      },
+      {
+        "index": 1,
+        "word": "the",
+        "prob": 0.0007270123800364885
+      },
+      {
+        "index": 26,
+        "word": "make",
+        "prob": 9.048684190588428e-05
+      },
+      {
+        "index": 59,
+        "word": "contact",
+        "prob": 8.023919348563237e-05
+      }
+    ]
+  },
+  {
+    "prompt": "quantum bananas dance",
+    "ids": [],
+    "oov": [
+      "quantum",
+      "bananas",
+      "dance"
+    ],
+    "top5": []
+  }
+]

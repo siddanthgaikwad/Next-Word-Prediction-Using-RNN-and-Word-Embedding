@@ -1,0 +1,57 @@
+{
+  "corpus_lines": 78,
+  "vocab_words": 276,
+  "vocab_size_incl_padding": 277,
+  "training_pairs": 845,
+  "parameters": 220127,
+  "epochs": 100,
+  "batch_size_lines": 16,
+  "optimizer": "Adam lr=0.008, grad-clip 5.0, seed=42",
+  "framework": "NumPy 1.26.4 (TensorFlow/PyTorch unavailable in retrain environment)",
+  "initial_loss": 5.624027319913785,
+  "initial_accuracy": 0.010650887573964497,
+  "final_train_loss": 0.1071224678197556,
+  "final_train_accuracy": 0.9491124260355029,
+  "note": "Train-set (memorisation) metrics on a tiny FAQ corpus; not a general-English quality measure. No held-out set: the corpus is 78 lines.",
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 5.624027319913785,
+      "accuracy": 0.010650887573964497
+    },
+    {
+      "epoch": 20,
+      "loss": 0.3586737344956257,
+      "accuracy": 0.9254437869822485
+    },
+    {
+      "epoch": 40,
+      "loss": 0.1269747344699837,
+      "accuracy": 0.9491124260355029
+    },
+    {
+      "epoch": 60,
+      "loss": 0.11500745214654144,
+      "accuracy": 0.9491124260355029
+    },
+    {
+      "epoch": 80,
+      "loss": 0.11259540862585665,
+      "accuracy": 0.9491124260355029
+    },
+    {
+      "epoch": 100,
+      "loss": 0.1071224678197556,
+      "accuracy": 0.9491124260355029
+    }
+  ],
+  "sample_generations_argmax_10": {
+    "what is the course fee for": "what is the course fee for data science mentorship program dsmp 2023 2023 you will be",
+    "the total duration of the course is": "the total duration of the course is 7 months so the total course fee becomes 799 7",
+    "i am late can i join": "i am late can i join the program in the middle will i be able to",
+    "will i get a recording": "will i get a recording of the program what is the refund policy what is",
+    "what is the syllabus of": "what is the syllabus of the mentorship program dsmp 2023 the instructor during the sessions",
+    "where can we contact": "where can we contact you make the payment you will be able to see"
+  },
+  "runtime_seconds": 64.7
+}
