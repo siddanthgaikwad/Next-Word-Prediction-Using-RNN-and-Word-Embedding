@@ -1,6 +1,6 @@
 # Next Word Prediction Using LSTM and Word Embedding
 
-**Live demo:** https://next-word-prediction-siddanth.vercel.app
+**Live demo:** https://wordflow-lstm.vercel.app
 
 A next-word prediction model with a static browser demo: type a prompt and
 the model predicts the most probable next word, entirely client-side.
