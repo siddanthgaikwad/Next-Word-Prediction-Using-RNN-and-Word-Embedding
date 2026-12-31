@@ -51,8 +51,10 @@ argmax, no temperature sampling.</p>
 <h2>Generated text (argmax)</h2>
 <p id="generated">—</p>
 
-<footer>Weights (<code>weights.bin</code>, ~0.9&nbsp;MB float32) and
-<code>vocab.json</code> are fetched once; inference is a hand-written
+<footer>Weights load from <code>weights.js</code> (base64 of the same
+~0.9&nbsp;MB float32 payload as <code>weights.bin</code>, which the Python
+reference and parity test read); <code>config.json</code> and
+<code>vocab.json</code> are fetched once. Inference is a hand-written
 JavaScript LSTM forward pass (<code>model.js</code>). No server, no tracking.</footer>
 
 <script src="weights.js"></script>
@@ -89,17 +91,31 @@ JavaScript LSTM forward pass (<code>model.js</code>). No server, no tracking.</f
     var enc = NextWordModel.encode(promptEl.value, vocab.word_to_index);
     warnOov(enc.oov);
     if (!enc.ids.length) {
-      resultsEl.innerHTML = "<p>No known words in the prompt — try one of the " +
-        "sample FAQ prompts above.</p>";
+      resultsEl.textContent = "";
+      var msg = document.createElement("p");
+      msg.textContent = "No known words in the prompt — try one of the " +
+        "sample FAQ prompts above.";
+      resultsEl.appendChild(msg);
       return;
     }
     var top = NextWordModel.topK(weights, config, vocab, enc.ids, 5);
-    resultsEl.innerHTML = top.map(function (t) {
+    resultsEl.textContent = "";
+    top.forEach(function (t) {
       var pct = (t.prob * 100).toFixed(1);
-      return '<div class="bar-row"><span>' + t.word + '</span>' +
-             '<div class="bar"><div style="width:' + pct + '%"></div></div>' +
-             '<span>' + pct + '%</span></div>';
-    }).join("");
+      var row = document.createElement("div");
+      row.className = "bar-row";
+      var word = document.createElement("span");
+      word.textContent = t.word;
+      var bar = document.createElement("div");
+      bar.className = "bar";
+      var fill = document.createElement("div");
+      fill.style.width = pct + "%";
+      bar.appendChild(fill);
+      var pctEl = document.createElement("span");
+      pctEl.textContent = pct + "%";
+      row.appendChild(word); row.appendChild(bar); row.appendChild(pctEl);
+      resultsEl.appendChild(row);
+    });
   }
 
   function generate() {
@@ -127,9 +143,12 @@ JavaScript LSTM forward pass (<code>model.js</code>). No server, no tracking.</f
     document.getElementById("vocab-size").textContent = config.vocab_words;
     predict();
   }).catch(function (err) {
-    resultsEl.innerHTML = "<p>Failed to load model files (" + err.message +
-      "). Serve this folder over HTTP (e.g. <code>python3 -m http.server</code>); " +
-      "browsers block fetch() from file:// pages.</p>";
+    resultsEl.textContent = "";
+    var msg = document.createElement("p");
+    msg.textContent = "Failed to load model files (" + err.message +
+      "). Serve this folder over HTTP (e.g. python3 -m http.server); " +
+      "browsers block fetch() from file:// pages.";
+    resultsEl.appendChild(msg);
   });
 })();
 </script>

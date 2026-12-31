@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.ipynb_checkpoints/
+.DS_Store
+# NOTE: weights.bin / weights.js / vocab.json / config.json are committed
+# on purpose — the static demo and parity test need them without retraining.

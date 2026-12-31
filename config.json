@@ -10,7 +10,9 @@
   "padding": "none at inference; zero initial state, last 56 tokens (notebook pre-padded to 56; see README)",
   "generation": "argmax only, no temperature sampling",
   "weights_file": "weights.bin",
+  "browser_weights_file": "weights.js",
   "weights_dtype": "float32 little-endian",
+  "weights_encoding": "weights.bin is the raw float32-LE payload; weights.js is base64 of the identical bytes as window.WEIGHTS_B64 for the browser demo. train.py writes both from the same bytes.",
   "weights_order": [
     {
       "name": "embedding",

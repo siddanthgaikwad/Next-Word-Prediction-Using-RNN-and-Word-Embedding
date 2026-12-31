@@ -23,6 +23,7 @@ only the padding burn-in is dropped, which makes short prompts behave
 sensibly and keeps Python/JS inference in exact parity.
 """
 import argparse
+import base64
 import json
 import time
 from collections import Counter
@@ -321,11 +322,18 @@ def main():
         print(f"sample: {p!r} -> {s!r}")
 
     # ---- export ----
+    # One canonical weight payload, two encodings of the exact same bytes:
+    #   weights.bin - raw float32 little-endian, read by predict.py and
+    #                 parity_test.js
+    #   weights.js  - base64 of those bytes as window.WEIGHTS_B64, loaded
+    #                 via <script> by index.html (the browser demo)
+    # Both are written here on every retrain so they can never desync.
     order = ["E", "Wx", "Wh", "b", "Wd", "bd"]
     shapes = {k: list(model.params[k].shape) for k in order}
-    with open(ROOT / "weights.bin", "wb") as fh:
-        for k in order:
-            fh.write(model.params[k].astype("<f4").tobytes())
+    raw = b"".join(model.params[k].astype("<f4").tobytes() for k in order)
+    (ROOT / "weights.bin").write_bytes(raw)
+    (ROOT / "weights.js").write_text(
+        'window.WEIGHTS_B64="' + base64.b64encode(raw).decode("ascii") + '";\n')
     config = {
         "architecture": f"Embedding({vocab_size}, {EMB_DIM}) -> LSTM({LSTM_UNITS}) "
                         f"-> Dense({vocab_size}, softmax)",
@@ -341,7 +349,12 @@ def main():
                    "(notebook pre-padded to 56; see README)",
         "generation": "argmax only, no temperature sampling",
         "weights_file": "weights.bin",
+        "browser_weights_file": "weights.js",
         "weights_dtype": "float32 little-endian",
+        "weights_encoding": "weights.bin is the raw float32-LE payload; "
+                            "weights.js is base64 of the identical bytes as "
+                            "window.WEIGHTS_B64 for the browser demo. "
+                            "train.py writes both from the same bytes.",
         "weights_order": [
             {"name": "embedding", "key": "E", "shape": shapes["E"]},
             {"name": "lstm_kernel", "key": "Wx", "shape": shapes["Wx"]},
@@ -381,6 +394,7 @@ def main():
     }
     (ROOT / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     print(f"exported weights.bin ({(ROOT / 'weights.bin').stat().st_size} bytes), "
+          f"weights.js (base64 of the same bytes), "
           f"vocab.json, config.json, metrics.json")
     print(f"final loss={final_loss:.4f} acc={final_acc:.4f}")
 

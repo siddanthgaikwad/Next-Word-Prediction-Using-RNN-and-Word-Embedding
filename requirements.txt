@@ -1,0 +1,2 @@
+# Python 3.12. Only dependency: train.py/predict.py are pure NumPy + stdlib.
+numpy==1.26.4

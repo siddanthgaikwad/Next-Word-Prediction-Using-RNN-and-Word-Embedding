@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Load exported weights.bin/vocab.json/config.json and predict next words.
 
+weights.bin is the raw float32 little-endian payload; weights.js (loaded by
+the browser demo, index.html) is base64 of the identical bytes. train.py
+writes both from the same bytes, and parity_test.js verifies they match.
+
 Used for the Python side of the JS parity test (parity_test.js) and as a
 standalone sanity check that the exported files are self-contained.
 Generation is argmax only; no temperature sampling.
@@ -26,15 +30,25 @@ DEFAULT_PROMPTS = [
 
 
 def load_model():
+    for name in ("config.json", "vocab.json", "weights.bin"):
+        if not (ROOT / name).is_file():
+            raise SystemExit(
+                f"missing {name} in {ROOT} — run `python3 train.py` to "
+                "regenerate the exported weights/vocab/config")
     config = json.loads((ROOT / "config.json").read_text())
     vocab = json.loads((ROOT / "vocab.json").read_text())
     flat = np.fromfile(ROOT / "weights.bin", dtype="<f4")
+    expected = sum(int(np.prod(e["shape"])) for e in config["weights_order"])
+    if flat.size != expected:
+        raise SystemExit(
+            f"weights.bin size mismatch with config.json: config expects "
+            f"{expected} float32 values, file has {flat.size} — rerun "
+            "`python3 train.py` so weights.bin/weights.js/config.json match")
     weights, offset = {}, 0
     for entry in config["weights_order"]:
         count = int(np.prod(entry["shape"]))
         weights[entry["key"]] = flat[offset:offset + count].reshape(entry["shape"])
         offset += count
-    assert offset == flat.size, "weights.bin size mismatch with config.json"
     return config, vocab, weights
 
 

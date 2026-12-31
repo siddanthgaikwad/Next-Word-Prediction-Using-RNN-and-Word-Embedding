@@ -29,7 +29,10 @@
     return { words: words, ids: ids, known: known, oov: oov };
   }
 
-  /* Slice weights.bin (float32 LE) per config.weights_order. */
+  /* Slice the weight payload (float32 LE) per config.weights_order.
+   * The payload arrives as raw bytes from weights.bin (Node/parity) or
+   * base64-decoded from weights.js / window.WEIGHTS_B64 (browser);
+   * both are the identical bytes, written together by train.py. */
   function parseWeights(arrayBuffer, config) {
     var flat = new Float32Array(arrayBuffer);
     var weights = {}, offset = 0;
@@ -39,8 +42,9 @@
       offset += count;
     });
     if (offset !== flat.length) {
-      throw new Error("weights.bin size mismatch: config expects " + offset +
-                      " floats, file has " + flat.length);
+      throw new Error("weights size mismatch: config expects " + offset +
+                      " floats, payload has " + flat.length +
+                      " (weights.bin / weights.js out of sync with config.json?)");
     }
     return weights;
   }
@@ -99,6 +103,7 @@
   /* Argmax generation, as in the original notebook. */
   function generate(weights, config, vocab, text, nWords) {
     var enc = encode(text, vocab.word_to_index);
+    if (!enc.ids.length) return { text: "", oov: enc.oov };
     var ids = enc.ids.slice();
     var out = enc.known.slice();
     for (var n = 0; n < nWords; n++) {

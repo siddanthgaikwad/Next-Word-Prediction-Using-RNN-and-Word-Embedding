@@ -1,8 +1,12 @@
 /* Parity test: JS (model.js) vs Python (predict.py -> python_predictions.json)
  * on fixed prompts. Run:  python3 predict.py --out python_predictions.json
  *                         node parity_test.js
- * Writes parity_results.json; exits non-zero on top-1 mismatch or
- * max top-5 probability difference above 1e-4.
+ * Weights: weights.bin is the raw float32-LE payload read here and by
+ * predict.py; weights.js is base64 of the identical bytes
+ * (window.WEIGHTS_B64) loaded by the browser demo. This test first verifies
+ * the two encodings match byte-for-byte, so a retrain cannot desync the demo.
+ * Writes parity_results.json; exits non-zero on encoding mismatch, top-1
+ * mismatch, or max top-5 probability difference above 1e-4.
  */
 "use strict";
 const fs = require("fs");
@@ -13,6 +17,14 @@ const root = __dirname;
 const config = JSON.parse(fs.readFileSync(path.join(root, "config.json"), "utf8"));
 const vocab = JSON.parse(fs.readFileSync(path.join(root, "vocab.json"), "utf8"));
 const buf = fs.readFileSync(path.join(root, "weights.bin"));
+const weightsJs = fs.readFileSync(path.join(root, "weights.js"), "utf8");
+const b64Match = weightsJs.match(/window\.WEIGHTS_B64="([A-Za-z0-9+/=]+)";/);
+if (!b64Match || !Buffer.from(b64Match[1], "base64").equals(buf)) {
+  console.error("FAIL weights.js (base64) does not decode to weights.bin — " +
+                "rerun `python3 train.py` to regenerate both from the same bytes.");
+  process.exit(1);
+}
+console.log("PASS weights.js base64 decodes byte-identically to weights.bin");
 const weights = model.parseWeights(
   buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), config);
 const python = JSON.parse(
